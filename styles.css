@@ -490,3 +490,6 @@ footer.l-foot .links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1
 .chip.input .x{position:relative;overflow:visible}
 .chip.input .x::after{content:'';position:absolute;inset:-15px}
 .card.fill .btn.text,.card.out .btn.text,.card.fill .btn.text.ic{color:light-dark(#285A39,var(--primary))}
+/* nutrIA en modo biblioteca (sin IA) */
+.bubble.bot .bib-more{display:flex;height:32px;padding:0 8px;margin:4px 0 0 -8px}
+.bubble.bot .bib-src{margin-top:4px}

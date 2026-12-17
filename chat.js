@@ -4,6 +4,8 @@ function getSample(){
   if(!SAMPLE_P)SAMPLE_P=(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return null;return await window.claude.use('sample')}catch(e){return null}})();
   return SAMPLE_P;
 }
+/* Sin IA (fuera de Claude): nutrIA responde solo con la biblioteca de documentos */
+const NO_AI=!(window.claude&&typeof window.claude.use==='function');
 const chatById=id=>S.chats.find(c=>c.id===id);
 const ATTACH={};
 const BUSY={};
@@ -11,6 +13,7 @@ function newChat(ctx){const c={id:'c-'+uid(),title:'Nueva conversación',date:ne
 function curChat(){let c=chatById(S.curChat);if(!c){c=S.chats.find(x=>!x.items.length&&!x.ctx)||newChat();S.curChat=c.id}return c}
 
 const SUGGEST=['¿Cuánta proteína lleva mi desayuno de hoy?','He comido 2 huevos en la cena','Cambia el arroz de la comida por patata','¿Cuánto yogur necesito para 20 g de proteína?','Recuerda que los lunes ceno fuera'];
+const SUGGEST_BIB=['¿Qué aportan las legumbres?','¿Qué beneficios tienen las frutas?','¿Son buenas las bebidas vegetales?','¿Cuántas raciones de fruta al día?'];
 function mdLite(t){
   let h=esc(t);
   h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -36,12 +39,13 @@ function chatItemsHtml(chat){
   const items=chat.items.map((it,i)=>{
     if(it.t==='user')return `<div class="bubble user">${it.img?`<img src="${it.img}" alt="Imagen adjunta">`:''}${esc(it.text)}</div>`;
     if(it.t==='bot'&&it.err)return `<div class="card ec chat-card row" style="gap:12px;align-items:flex-start"><img src="img/n-ayuda.webp" alt="" style="height:48px;width:auto;flex:none"><p class="bm">${mdLite(it.text)}</p></div>`;
+    if(it.t==='bot'&&it.bib)return `<div class="bot-row">${charAv('n','sm')}<div class="bubble bot">${mdLite(it.open?it.bib.full:it.text)}<button class="btn text sl bib-more" data-a="bibMore" data-c="${chat.id}" data-i="${i}">${it.open?'Ver menos':'Ver más'}</button><p class="bs v bib-src">${esc(it.bib.doc)} · p. ${esc(String(it.bib.p))}</p></div></div>`;
     if(it.t==='bot')return `<div class="bot-row">${charAv('n','sm')}<div class="bubble bot" data-bubble="${it.id||''}">${it.pending&&!it.text?'<span class="loading-n"><img src="img/n-carga.webp" alt=""><span class="typing" aria-label="nutrIA está pensando"><i></i><i></i><i></i></span></span>':mdLite(it.text)}</div></div>`;
     if(it.t==='note')return `<div class="bubble note">${esc(it.text)}</div>`;
     if(it.t==='card')return cardHtml(chat,it,i);
     return '';
   }).join('');
-  const empty=!chat.items.length?`<div style="margin:auto 0;text-align:center;padding:16px 8px"><img src="img/n-saluda.webp" alt="nutrIA saludando" style="height:88px;width:auto"><p class="hs mt8">¡Hola! Soy nutrIA</p><p class="bm v mt8">La asistente virtual con IA de Jelcy. Respondo con la documentación de nutrición de la app. Pregunta, calcula, compara o adapta: antes de guardar cualquier cambio te pediré confirmación.</p>${chat.ctx?`<p class="bs v mt12">Contexto: ${esc(chat.ctx)}</p>`:''}<div class="chips mt16" style="justify-content:center">${SUGGEST.map(s=>`<button class="chip suggest sl" data-a="chatSuggest" data-c="${chat.id}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:'';
+  const empty=!chat.items.length?`<div style="margin:auto 0;text-align:center;padding:16px 8px"><img src="img/n-saluda.webp" alt="nutrIA saludando" style="height:88px;width:auto"><p class="hs mt8">¡Hola! Soy nutrIA</p>${NO_AI?`<p class="bm v mt8">En esta versión web busco tus respuestas en la biblioteca de nutrición de Jelcy. Para registrar, cambiar tu plan o calcular, ve directamente a:</p><div class="chips mt12" style="justify-content:center">${[['add','Registrar','reg'],['swap_horiz','Adaptar plan','goAdapt'],['calculate','Alimentos','goCalc']].map(([i,l,a])=>`<button class="chip assist sl" data-a="chatGo" data-to="${a}">${ic(i,'s18')}${l}</button>`).join('')}</div>`:`<p class="bm v mt8">La asistente virtual con IA de Jelcy. Respondo con la documentación de nutrición de la app. Pregunta, calcula, compara o adapta: antes de guardar cualquier cambio te pediré confirmación.</p>`}${chat.ctx?`<p class="bs v mt12">Contexto: ${esc(chat.ctx)}</p>`:''}<div class="chips mt16" style="justify-content:center">${(NO_AI?SUGGEST_BIB:SUGGEST).map(s=>`<button class="chip suggest sl" data-a="chatSuggest" data-c="${chat.id}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:'';
   return empty+items;
 }
 function chatUI(chat){
@@ -50,11 +54,11 @@ function chatUI(chat){
     <div class="chat-msgs" id="msgs-${chat.id}">${chatItemsHtml(chat)}</div>
     ${att?`<div class="attach-preview"><img src="${att.url}" alt="Imagen adjunta"><span class="bs v" style="flex:1">Imagen adjunta</span><button class="icon-btn sl" data-a="chatUnattach" data-c="${chat.id}" aria-label="Quitar imagen">${ic('close')}</button></div>`:''}
     <div class="chat-input">
-      <label class="icon-btn sl" style="cursor:pointer" aria-label="Adjuntar imagen" title="Adjuntar imagen">${ic('add_photo_alternate')}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-ch="chatAttach" data-c="${chat.id}"></label>
+      ${NO_AI?'':`<label class="icon-btn sl" style="cursor:pointer" aria-label="Adjuntar imagen" title="Adjuntar imagen">${ic('add_photo_alternate')}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-ch="chatAttach" data-c="${chat.id}"></label>`}
       <div class="field"><textarea id="in-${chat.id}" rows="1" placeholder="Escribe a nutrIA" data-enter="chatSend" data-c="${chat.id}" data-in="chatGrow" aria-label="Mensaje"></textarea></div>
       <button class="icon-btn filled sl" data-a="chatSend" data-c="${chat.id}" aria-label="Enviar" ${BUSY[chat.id]?'disabled':''}>${ic('send')}</button>
     </div>
-    <p class="bs v" style="text-align:center;padding:0 16px 8px;background:var(--surface-container)">nutrIA responde con IA. Orientación general, no sustituye a un profesional.</p>
+    <p class="bs v" style="text-align:center;padding:0 16px 8px;background:var(--surface-container)">${NO_AI?'nutrIA busca en la biblioteca de nutrición de Jelcy':'nutrIA responde con IA'}. Orientación general, no sustituye a un profesional.</p>
   </div>`;
 }
 function refreshChat(id){
@@ -108,6 +112,8 @@ function redrawChatShell(id){
   refreshChat(id);
 }
 A.chatSuggest=el=>sendChat(el.dataset.c,el.dataset.v);
+A.chatGo=el=>{const to=el.dataset.to;closeSheet();setTimeout(()=>A[to]({dataset:{}}),0)};
+A.bibMore=el=>{const c=chatById(el.dataset.c),it=c&&c.items[+el.dataset.i];if(!it)return;it.open=!it.open;refreshChat(c.id)};
 A.chatSend=el=>{const id=el.dataset.c,t=document.getElementById('in-'+id);const v=t.value.trim();if(!v&&!ATTACH[id])return;t.value='';t.style.height='auto';sendChat(id,v||'¿Qué ves en esta imagen?')};
 
 /* ----- Herramientas que el asistente puede usar (operaciones validadas) ----- */
@@ -229,7 +235,7 @@ async function sendChat(id,text){
   if(att)redrawChatShell(id);else refreshChat(id);
   const sample=await getSample();
   try{await bibLoad()}catch(e){}
-  if(!sample){bot.pending=false;bot.err=true;bot.text='nutrIA solo puede responder al abrir este prototipo dentro de Claude. Mientras tanto, puedes seguir usando el resto de la app.';BUSY[id]=false;refreshChat(id);return}
+  if(!sample){await bibAnswer(bot,text);BUSY[id]=false;refreshChat(id);return}
   try{
     const used=new Set();let docHits=0,foodHits=0;
     const tools=chatTools(chat).map(t=>({...t,execute:async inp=>{used.add(t.name);const r=await t.execute(inp);if(t.name==='buscar_en_documentos')docHits+=r?.resultados?.length||0;if(t.name==='buscar_alimentos')foodHits+=r?.resultados?.length||0;return r}}));
@@ -260,4 +266,26 @@ async function sendChat(id,text){
   }
   bot.pending=false;BUSY[id]=false;refreshChat(id);
   document.querySelectorAll(`[data-chat="${id}"] [data-a="chatSend"]`).forEach(b=>b.disabled=false);
+}
+
+/* ===== Modo biblioteca (sin IA): fragmento más relevante, recortado a 2-3 frases ===== */
+const bibClean=t=>String(t||'').replace(/\x02\s*/g,'').replace(/\s+/g,' ').trim();
+async function bibAnswer(bot,text){
+  bot.pending=false;
+  let r=[];
+  try{r=await bibSearch(text,null,8)}catch(e){bot.err=true;bot.text='No he podido cargar la biblioteca de nutrición. Inténtalo de nuevo en un momento.';return}
+  const q=new Set(bibTokens(text));
+  /* Descarta índices, listas de referencias y frases sueltas; elige la frase con más términos de la pregunta */
+  const junk=x=>x.length<40||/\.{4,}|…{2,}|https?:|\bdoi\b|^[•\-\d]/i.test(x)||(x.match(/\d/g)||[]).length>x.length*.15;
+  let pick=null;
+  r.forEach((h,ri)=>{
+    const sents=bibClean(h.texto).split(/(?<=[.!?])\s+/);
+    sents.forEach((x,i)=>{if(junk(x))return;const sc=new Set(bibTokens(x).filter(w=>q.has(w))).size-ri*.15;if(!pick||sc>pick.sc)pick={sc,h,sents,i}});
+  });
+  if(!pick||pick.sc<Math.min(1,q.size)){bot.text='No dispongo de esa información ahora mismo.';return}
+  const {h,sents,i}=pick;const out=[sents[i]];
+  for(let j=i+1;j<sents.length&&out.length<3&&out.join(' ').length<420;j++){if(junk(sents[j]))break;out.push(sents[j])}
+  const doc=BIB.data.docs.find(d=>d.titulo===h.documento),pg=doc&&doc.pages.find(p=>p.p===h.pagina);
+  bot.text=out.join(' ');bot.text=bot.text.charAt(0).toUpperCase()+bot.text.slice(1);
+  bot.bib={doc:h.documento,p:h.pagina,full:bibClean(pg?pg.t:h.texto)};
 }

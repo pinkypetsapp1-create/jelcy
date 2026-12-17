@@ -20,4 +20,5 @@ El archivo `render.yaml` define un **Static Site**. En Render: *New › Blueprin
 
 ## nutrIA (chat)
 
-Dentro de Claude, nutrIA usa la capacidad `sample` del artifact. Fuera de Claude esa capacidad no existe y el chat muestra un aviso; el resto de la app funciona igual.
+- **Dentro de Claude:** nutrIA usa la capacidad `sample` del artifact (IA).
+- **Fuera de Claude (Render):** modo biblioteca, sin IA. Busca en `docs/biblioteca.json` (BM25, en el navegador) y muestra 2-3 frases del fragmento más relevante, con «Ver más» y la fuente (documento y página). Si no encuentra nada: «No dispongo de esa información ahora mismo.» Registrar, sustituir, preferencias, cálculos e imágenes no están disponibles desde el chat; la bienvenida lleva a Registrar, Adaptar plan y Alimentos.
