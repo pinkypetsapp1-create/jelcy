@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: jelcy
+    runtime: static
+    staticPublishPath: .
+    buildCommand: ""
+    headers:
+      - path: /docs/*
+        name: Cache-Control
+        value: public, max-age=86400
