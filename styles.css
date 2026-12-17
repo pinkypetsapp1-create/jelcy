@@ -493,3 +493,10 @@ footer.l-foot .links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1
 /* nutrIA en modo biblioteca (sin IA) */
 .bubble.bot .bib-more{display:flex;height:32px;padding:0 8px;margin:4px 0 0 -8px}
 .bubble.bot .bib-src{margin-top:4px}
+/* Tu plan de hoy: el anillo se encoge en pantallas estrechas y, si los macros no caben
+   (pantalla pequeña o letra grande del sistema), pasan debajo del anillo en vez de solaparse */
+.hoy-sum{flex-wrap:wrap;justify-content:center}
+.hoy-ring{position:relative;width:clamp(96px,27vw,120px);aspect-ratio:1;flex:none}
+.hoy-mac{flex:1 1 170px;min-width:min-content}
+.hoy-mac>span{min-width:min-content}
+.hoy-mac .mrow>*{white-space:nowrap}

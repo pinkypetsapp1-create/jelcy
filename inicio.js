@@ -43,9 +43,9 @@ SCREENS['inicio:hoy']={render(){
     <h2 class="hs">${isToday?'Tu plan de hoy':'Resumen del día'}</h2>
     ${exampleNote()}
     <div class="card elev mt12">
-      <div class="row" style="gap:16px;align-items:center">
-        ${showE()?`<div style="position:relative;width:120px;height:120px;flex:none">${ring(tot.vals.kcal,refs.kcal,'Energía consumida').replace('class="ring"','class="ring" style="width:120px;height:120px"')}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div class="tl num" style="font-weight:700">${fmt(eVal(tot.vals.kcal),0)}</div><div class="ls v">de ${fmt(eVal(refs.kcal),0)} ${eUnit()}</div></div></div></div>`:''}
-        <button class="sl" data-a="hoyNut" style="flex:1;text-align:left;border-radius:12px;display:flex;align-items:center;gap:4px" aria-label="Ver todos los nutrientes"><span style="flex:1">${MACROS.map(([k,l,c])=>`<span class="mrow"><i class="dotl" style="background:${c}"></i><span class="bm flex1">${l}</span><span class="ts num">${fmt(tot.vals[k],0)} g${tot.miss[k]?' *':''}</span><span class="bs v num">/ ${fmt(refs[k],0)}</span></span>`).join('')}</span>${ic('chevron_right','v')}</button>
+      <div class="row hoy-sum" style="gap:16px;align-items:center">
+        ${showE()?`<div class="hoy-ring">${ring(tot.vals.kcal,refs.kcal,'Energía consumida').replace('class="ring"','class="ring" style="width:100%;height:100%"')}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div class="tl num" style="font-weight:700">${fmt(eVal(tot.vals.kcal),0)}</div><div class="ls v">de ${fmt(eVal(refs.kcal),0)} ${eUnit()}</div></div></div></div>`:''}
+        <button class="sl hoy-mac" data-a="hoyNut" style="text-align:left;border-radius:12px;display:flex;align-items:center;gap:4px" aria-label="Ver todos los nutrientes"><span style="flex:1">${MACROS.map(([k,l,c])=>`<span class="mrow"><i class="dotl" style="background:${c}"></i><span class="bm flex1">${l}</span><span class="ts num">${fmt(tot.vals[k],0)} g${tot.miss[k]?' *':''}</span><span class="bs v num">/ ${fmt(refs[k],0)}</span></span>`).join('')}</span>${ic('chevron_right','v')}</button>
       </div>
       <p class="bs v mt12">Consumo confirmado frente a tu referencia orientativa</p>
     </div>
