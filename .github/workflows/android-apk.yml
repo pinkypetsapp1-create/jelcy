@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -27,7 +30,20 @@ jobs:
       - name: Compilar APK (debug)
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
+      - name: Actualizar la etiqueta apk-latest
+        run: |
+          git tag -f apk-latest
+          git push -f origin apk-latest
       - uses: actions/upload-artifact@v4
         with:
           name: jelcy-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar el APK en Releases (última versión)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Jelcy · APK de Android (última versión)
+          body: "APK de prueba (debug) generado desde la rama main. Datos de ejemplo ficticios."
+          prerelease: true
+          make_latest: false
+          files: android/app/build/outputs/apk/debug/app-debug.apk
