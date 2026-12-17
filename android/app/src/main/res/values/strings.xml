@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jelcy</string>
+    <string name="title_activity_main">Jelcy</string>
+    <string name="package_name">com.jelcy.app</string>
+    <string name="custom_url_scheme">com.jelcy.app</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.jelcy.app",
+  "appName": "Jelcy",
+  "webDir": "www",
+  "android": { "backgroundColor": "#FBF9F4" }
+}

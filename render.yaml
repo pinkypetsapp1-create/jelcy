@@ -2,9 +2,12 @@ services:
   - type: web
     name: jelcy
     runtime: static
-    staticPublishPath: .
-    buildCommand: ""
+    buildCommand: node scripts/build-www.js --web
+    staticPublishPath: www
     headers:
       - path: /docs/*
         name: Cache-Control
         value: public, max-age=86400
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache

@@ -1,0 +1,17 @@
+{
+  "name": "jelcy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototipo de Jelcy (web, PWA y app Android con Capacitor)",
+  "scripts": {
+    "build:www": "node scripts/build-www.js",
+    "android:sync": "npm run build:www && npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}
