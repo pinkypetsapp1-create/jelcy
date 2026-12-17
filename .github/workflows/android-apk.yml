@@ -17,7 +17,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # El runner de Ubuntu ya trae el SDK de Android; aceptamos licencias por si Gradle descarga una plataforma nueva
+      - name: Licencias del SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Preparar la web y sincronizar Capacitor
         run: |
           npm ci
